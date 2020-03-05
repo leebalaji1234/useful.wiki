@@ -1,6 +1,11 @@
 https://www.garron.me/en/bits/find-process-id-pid-program.html
 
 https://linuxjourney.com/lesson/monitor-processes-ps-command
+
+# PID of PHP
+`pidof php`
+# PID of php count
+`pidof php | wc -w`
 # **PROCESS OUTPUT**
  `ps -o pid,%cpu,%mem,state,start,user,command -p 50776`
 * > USER: The effective user (the one whose access we are using)
