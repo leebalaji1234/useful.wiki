@@ -1,7 +1,8 @@
 https://www.garron.me/en/bits/find-process-id-pid-program.html
 
 https://linuxjourney.com/lesson/monitor-processes-ps-command
-
+# PID STATUS
+`cat /proc/50776/status`
 # PID of PHP
 `pidof php`
 # PID of php count
