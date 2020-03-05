@@ -29,3 +29,91 @@ Process status code
 * Z: Zombie, we discussed in a previous lesson that zombies are terminated processes that are waiting to have their statuses collected
 * T: Stopped, a process that has been suspended/stopped
 
+# multithread code
+`<?php `
+`class Process{`
+    `public $pid;`
+    `public $command;`
+	`private $errorFile;`
+	`public $logstatus = [];`
+
+    `public function __construct($cl=false,$errorFile = false){`
+		`if($errorFile != false){`
+			`$this->errorFile = $errorFile;`
+		`}`
+        `if ($cl != false){`
+            `$this->command = $cl; `
+            `$this->runCom();`
+        `}`
+    `}`
+    `private function runCom(){`
+        `//$command = 'nohup '.$this->command.' > /dev/null 2>&1 & echo $!';`
+		`//$command = ''.$this->command.' 1>&2 > /auto/cam/web/wwwin-cam/html/acp/api/processmanagement/temp/out.txt & echo $!';`
+		`$command = 'nohup '.$this->command.'> '.$this->errorFile.' & echo $!';`
+		`//bg %1 >/tmp/stdout 2>/tmp/stderr `
+		`//ps -o pid,%cpu,%mem,state,start -p 123`
+		`//pidof php`
+        `exec($command ,$op);`
+		`//print_r($op);`
+        `$this->pid = (int)$op[0];`
+    `}`
+
+    `public function setPid($pid){`
+        `$this->pid = $pid;`
+    `}`
+
+    `public function getPid(){`
+        `return $this->pid;`
+    `}`
+
+    `public function status($nottoday_yesterday =false){`
+        `//$command = 'ps -p '.$this->pid;`
+		`$command = 'ps -o pid,%cpu,%mem,state,start,user,command -p '.$this->pid;`
+        `exec($command,$op);`
+        `if (!isset($op[1])){`
+			`$this->logstatus = [];`
+			`return false;`
+		`}else{`
+			`if($op[1]){ `
+`$op[0] = str_replace(' ','|',trim($op[0]));`
+`$op[1] = str_replace(' ','|',trim($op[1]));`
+`$arrFirst = explode('|',trim($op[0]));`
+`$arrFirst = array_filter($arrFirst);`
+`$arrFirst = array_values($arrFirst);`
+`$arrSecond = explode('|',trim($op[1]));`
+`$arrSecond = array_filter($arrSecond);`
+`$arrSecond = array_values($arrSecond);`
+`$arrSet = [];`
+`$arrSet['pid'] = $arrSecond[0];`
+`$arrSet['cpu'] = $arrSecond[1];`
+`$arrSet['mem'] = $arrSecond[2];`
+`$arrSet['state'] = $arrSecond[3];`
+`$dateStr = '';`
+`$dateStr = date('d-m-Y').' '.$arrSecond[4];`
+`//$arrSet['started'] = (time() > strtotime($dateStr))?$arrSecond[4].' '.$arrSecond[5]:$arrSecond[4];`
+`$arrSet['started'] = $nottoday_yesterday?$arrSecond[4].' '.$arrSecond[5]:$arrSecond[4];`
+`$arrSet['user'] = $nottoday_yesterday ? $arrSecond[6]:$arrSecond[5];`
+`$cmd =$nottoday_yesterday? $arrSecond[7]:$arrSecond[6];`
+`for($i=$nottoday_yesterday?8:7;$i<=count($arrSecond);$i++){`
+`$cmd .=' '.$arrSecond[$i];`
+`}`
+`$arrSet['cmd'] = $cmd; `
+`$this->logstatus = $arrSet;`
+`}`
+         `return true;`
+		`}`
+    `}`
+
+    `public function start(){`
+        `if ($this->command != '')$this->runCom();`
+        `else return true;`
+    `}`
+
+    `public function stop(){`
+        `$command = 'kill -9 '.$this->pid;`
+        `exec($command);`
+        `if ($this->status() == false)return true;`
+        `else return false;`
+    `}`
+`}`
+`?>`
