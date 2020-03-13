@@ -1,0 +1,1 @@
+https://vitalets.github.io/x-editable/demo-bs3.html?c=inline
