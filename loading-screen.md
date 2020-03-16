@@ -1,0 +1,1 @@
+http://carlosbonetti.github.io/jquery-loading/
